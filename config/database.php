@@ -7,7 +7,6 @@ try {
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
     ]);
 
-    echo "Connexion réussie";
 
 } catch (PDOException $e) {
     die("Connexion impossible : " . $e->getMessage());

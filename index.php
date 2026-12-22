@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,6 +12,7 @@
 <input type="text" id="name" name="name" placeholder="name">
 <input type="text" id="email" name="email" placeholder="email">
 <input type="password" id="password" name="password" placeholder="password">
+<button type="submit">send</button>
 
  </form>
 </body>
