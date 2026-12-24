@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,6 +12,10 @@
 <input type="text" id="email" name="email" placeholder="email">
 <input type="password" id="password" name="password" placeholder="password">
 <button type="submit">send</button>
+<a href='login.php?logout=1' type='submit'>
+
+already have acount</a>
+
 
  </form>
 </body>

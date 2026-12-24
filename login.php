@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,6 +10,7 @@
 <input type="text" id="email" name="email" placeholder="email">
 <input type="password" id="password" name="password" placeholder="password">
 <button type="submit">send</button>
+<a href="logtraitement.php?logout=2">regiter </a>
 
  </form>
 </body>
