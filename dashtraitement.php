@@ -21,9 +21,12 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
 
     if(count($erreurs)==0){
         try {
-            $stmt=$pdo->prepare('INSERT INTO categories (name,description,users_id) VALUES(?,?,?)');
+
+        $stmt=$pdo->prepare('INSERT INTO categories (name,description,users_id) VALUES(?,?,?)');
         if($stmt->execute([$name,$description,$user_id])){
-            $_SESSION['erreurs']= $erreurs['name'];
+            
+            session_start();
+            $_SESSION['user']=$user;
             header('Location: /dashboard.php');
             exit;
         }

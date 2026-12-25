@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     
@@ -23,7 +24,9 @@
     $user_id=$_SESSION['user']['id'];
     echo $user_id;
 
-    $transactions=$pdo->query("SELECT * FROM transactions WHERE users_id=$user_id ORDER BY transactions.transaction_date")->fetchAll(); ?>
+    $transactions=$pdo->query("SELECT * FROM transactions WHERE users_id=$user_id ORDER BY transactions.transaction_date")->fetchAll();
+    $categories=$pdo->query("SELECT * FROM categories WHERE users_id=$user_id ")->fetchAll();
+ ?>
     <table>
         <tr>
         <th>amount</th>
@@ -39,6 +42,22 @@
             </tr>
             <?php endforeach; ?>
     </table>
+    <form  method='POST' action="ajouterT.php">
+        <button type="submit">ajouter transaction</button>
+        <input type="number" name='amount' placeholder="amount">
+        <input type="text" name='description' placeholder="description">
+        
+        <select name="categorie_id" id="categorie_id">
+            <?php foreach($categories as $categorie):?>
+            <option value="<?=$categorie['id']?>"><?=$categorie['name']?></option>
+                    <?php endforeach;?>
+
+        </select>
+        <select name="type" id="type">
+            <option value="income">Income</option>
+    <option value="expense">Expense</option>
+        </select>
+    </form>
 
 </body>
 </html>
