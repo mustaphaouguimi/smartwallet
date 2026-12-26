@@ -39,6 +39,13 @@
                 <td><?=htmlspecialchars($transaction['description']) ?></td>
                 <td><?=htmlspecialchars($transaction['type']) ?></td>
                 <td><?=htmlspecialchars($transaction['transaction_date']) ?></td>
+
+                <td>
+                <form action="modifier.php" method="GET">
+                <input name="id"  value="<?=$transaction['id']?>">
+                <input type="submit" value="modifier"> 
+                </form>
+                </td>
             </tr>
             <?php endforeach; ?>
     </table>
@@ -46,16 +53,14 @@
         <button type="submit">ajouter transaction</button>
         <input type="number" name='amount' placeholder="amount">
         <input type="text" name='description' placeholder="description">
-        
         <select name="categorie_id" id="categorie_id">
             <?php foreach($categories as $categorie):?>
             <option value="<?=$categorie['id']?>"><?=$categorie['name']?></option>
                     <?php endforeach;?>
-
         </select>
         <select name="type" id="type">
             <option value="income">Income</option>
-    <option value="expense">Expense</option>
+            <option value="expense">Expense</option>
         </select>
     </form>
 
