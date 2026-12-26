@@ -42,9 +42,16 @@
 
                 <td>
                 <form action="modifier.php" method="GET">
-                <input name="id"  value="<?=$transaction['id']?>">
+                <input name="id" type='hidden' value="<?=$transaction['id']?>">
                 <input type="submit" value="modifier"> 
                 </form>
+                </td>
+                <td>
+                    <form action="supprimer.php" method="POST" onsubmit="return confirm('are you sure')">
+                        <input name="id" type="hidden"  value="<?=$transaction['id']?>">
+                       <input type="submit" value="supprimer"> 
+
+                    </form>
                 </td>
             </tr>
             <?php endforeach; ?>
