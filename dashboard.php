@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    
     <form method='POST'  action="dashtraitement.php">
     <button type="submit">ajouter catégorie</button>
      <input type="text" id="nom" name='nom' placeholder='nom de categorie'>
@@ -26,7 +25,32 @@
 
     $transactions=$pdo->query("SELECT * FROM transactions WHERE users_id=$user_id ORDER BY transactions.transaction_date")->fetchAll();
     $categories=$pdo->query("SELECT * FROM categories WHERE users_id=$user_id ")->fetchAll();
+    $mt=$pdo->query("SELECT SUM(amount) FROM transactions WHERE users_id=$user_id AND `type`='income' ")->fetchColumn();
+$depense=$pdo->query("SELECT SUM(amount) FROM transactions WHERE users_id=$user_id AND `type`='expense' ")->fetchColumn();
+
+    $mtac=$pdo->query("SELECT SUM(amount) FROM transactions WHERE users_id=$user_id AND `type`='income' AND MONTH(transaction_date)=MONTH(CURRENT_DATE())")->fetchColumn();
+    $depenseac=$pdo->query("SELECT SUM(amount) FROM transactions WHERE users_id=$user_id AND `type`='expense' AND MONTH(transaction_date)=MONTH(CURRENT_DATE())")->fetchColumn();
+    $solde=$pdo->query("SELECT SUM(
+    CASE 
+        WHEN type='income' THEN  amount
+        ELSE  0
+    END
+)-SUM(
+    CASE 
+        WHEN type='expense' THEN amount  
+        ELSE  0
+    END
+) FROM transactions;")->fetchColumn();
  ?>
+ <div>
+<p>total des revenus :<span><?=$mt?> dh</span></p>
+</div>
+<div>
+    <p>total des depense : <span><?=$depense ?> dh</span></p>
+    <p>solde actuel : <span><?=$solde?> dh</span> </p>
+    <p>revenu de ce mois <span><?=$mtac?></span></p>
+    <p>depense de ce mois <span><?=$depenseac?></span></p>
+</div>
     <table>
         <tr>
         <th>amount</th>

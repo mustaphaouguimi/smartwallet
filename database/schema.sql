@@ -33,3 +33,4 @@ CREATE TABLE IF NOT EXISTS transactions(
 
 
 INSERT INTO users(name,email,password) VALUES('mohamed','mohamed@gmai.com','12345');
+
