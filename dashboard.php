@@ -24,6 +24,8 @@
 
     
     $transactions=$pdo->query("SELECT * FROM transactions WHERE users_id=$user_id  ORDER BY transactions.transaction_date")->fetchAll();
+        $depenses=$pdo->query("SELECT * FROM transactions WHERE users_id=$user_id AND `type`='expense' ORDER BY transactions.transaction_date")->fetchAll();
+
     $mois=$pdo->query("SELECT DISTINCT MONTH(transaction_date) AS number ,MONTHNAME(transaction_date) AS name_months 
      FROM transactions ORDER BY number")->fetchAll();
     if($_SERVER['REQUEST_METHOD']=='POST'){
@@ -46,6 +48,15 @@
         $transactions=$pdo->query("SELECT * FROM transactions WHERE MONTH(transaction_date)=$month  AND  users_id=$user_id ORDER BY transaction_date")->fetchAll();
 
        }
+    }elseif(isset($_POST['montant'])){
+        $montant=$_POST['montant'];
+        if($montant=="decroissant"){
+        $transactions=$pdo->query("SELECT * FROM transactions WHERE users_id=$user_id  ORDER BY amount DESC")->fetchAll();
+
+        }elseif($montant==='croissant'){
+        $transactions=$pdo->query("SELECT * FROM transactions WHERE users_id=$user_id  ORDER BY amount ASC")->fetchAll();
+
+        }
     }
 
     }
@@ -98,6 +109,46 @@
         <button type="submit">feltrer</button>
     </form>
 </div>
+<div>
+    <p>tri par montant </p>
+    <form action="dashboard.php" method='POST'>
+    <select name="montant" id="">
+        <option value="decroissant">Decroissant</option>
+        <option value="croissant">Croissant</option>
+    </select>
+    <button type="submit">tri</button>
+    </form>
+</div>
+<div>
+    <h2>tous les categorie</h2>
+      <table>
+        <tr>
+        <th>name</th>
+        <th>description</th>
+        
+        <?php foreach($categories as $categorie): ?>
+            <tr>
+                <td><?=htmlspecialchars($categorie['name']) ?></td>
+                <td><?=htmlspecialchars($categorie['description']) ?></td>
+                
+
+                <td>
+                <form action="modifiercategorie.php" method="GET">
+                <input name="id" type='hidden' value="<?=$categorie['id']?>">
+                <input type="submit" value="modifier"> 
+                </form>
+                </td>
+                <td>
+                    <form action="supprimercateogie.php" method="POST" onsubmit="return confirm('are you sure')">
+                        <input name="id" type="hidden"  value="<?=$categorie['id']?>">
+                       <input type="submit" value="supprimer"> 
+                    </form>
+                </td>
+            </tr>
+            <?php endforeach; ?>
+    </table>
+</div>
+<div><h2>tous les transactions</h2>
     <table>
         <tr>
         <th>amount</th>
@@ -126,6 +177,8 @@
             </tr>
             <?php endforeach; ?>
     </table>
+    </div>
+   
     <form  method='POST' action="ajouterT.php">
         <button type="submit">ajouter transaction</button>
         <input type="number" name='amount' placeholder="amount">
