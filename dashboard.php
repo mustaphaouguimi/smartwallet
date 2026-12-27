@@ -20,13 +20,39 @@
         header('Location: login.php');
         exit;
     }
-    $user_id=$_SESSION['user']['id'];
-    echo $user_id;
+     $user_id=$_SESSION['user']['id'];
 
-    $transactions=$pdo->query("SELECT * FROM transactions WHERE users_id=$user_id ORDER BY transactions.transaction_date")->fetchAll();
+    
+    $transactions=$pdo->query("SELECT * FROM transactions WHERE users_id=$user_id  ORDER BY transactions.transaction_date")->fetchAll();
+    $mois=$pdo->query("SELECT DISTINCT MONTH(transaction_date) AS number ,MONTHNAME(transaction_date) AS name_months 
+     FROM transactions ORDER BY number")->fetchAll();
+    if($_SERVER['REQUEST_METHOD']=='POST'){
+        if(isset($_POST['categorie_id'])){
+        $categorie_id=$_POST['categorie_id'];
+        if($categorie_id==''){
+         $transactions=$pdo->query("SELECT * FROM transactions WHERE users_id=$user_id  ORDER BY transactions.transaction_date")->fetchAll();
+
+        } else{
+        $transactions=$pdo->query("SELECT * FROM transactions WHERE users_id=$user_id AND categorie_id=$categorie_id ORDER BY transactions.transaction_date")->fetchAll();
+          }
+    }
+    
+    elseif(isset($_POST['mois'])){
+       $month=$_POST['mois'];
+       if($month==''){
+        $transactions=$pdo->query("SELECT * FROM transactions WHERE users_id=$user_id  ORDER BY transactions.transaction_date")->fetchAll();
+
+       }else{
+        $transactions=$pdo->query("SELECT * FROM transactions WHERE MONTH(transaction_date)=$month  AND  users_id=$user_id ORDER BY transaction_date")->fetchAll();
+
+       }
+    }
+
+    }
+
     $categories=$pdo->query("SELECT * FROM categories WHERE users_id=$user_id ")->fetchAll();
     $mt=$pdo->query("SELECT SUM(amount) FROM transactions WHERE users_id=$user_id AND `type`='income' ")->fetchColumn();
-$depense=$pdo->query("SELECT SUM(amount) FROM transactions WHERE users_id=$user_id AND `type`='expense' ")->fetchColumn();
+    $depense=$pdo->query("SELECT SUM(amount) FROM transactions WHERE users_id=$user_id AND `type`='expense' ")->fetchColumn();
 
     $mtac=$pdo->query("SELECT SUM(amount) FROM transactions WHERE users_id=$user_id AND `type`='income' AND MONTH(transaction_date)=MONTH(CURRENT_DATE())")->fetchColumn();
     $depenseac=$pdo->query("SELECT SUM(amount) FROM transactions WHERE users_id=$user_id AND `type`='expense' AND MONTH(transaction_date)=MONTH(CURRENT_DATE())")->fetchColumn();
@@ -40,7 +66,7 @@ $depense=$pdo->query("SELECT SUM(amount) FROM transactions WHERE users_id=$user_
         WHEN type='expense' THEN amount  
         ELSE  0
     END
-) FROM transactions;")->fetchColumn();
+) FROM transactions WHERE users_id=$user_id;")->fetchColumn();
  ?>
  <div>
 <p>total des revenus :<span><?=$mt?> dh</span></p>
@@ -50,6 +76,27 @@ $depense=$pdo->query("SELECT SUM(amount) FROM transactions WHERE users_id=$user_
     <p>solde actuel : <span><?=$solde?> dh</span> </p>
     <p>revenu de ce mois <span><?=$mtac?></span></p>
     <p>depense de ce mois <span><?=$depenseac?></span></p>
+    <form  method="POST" action="dashboard.php">
+        <p>filtre par categorie</p>
+    <select name="categorie_id" id="">
+        <option value="">all categorie</option>
+
+        <?php foreach($categories as $categorie):?>
+            <option value="<?=$categorie['id']?>"><?=$categorie['name']?></option>
+                    <?php  endforeach;?>
+    </select>
+    <button type="submit">fitrer</button>
+
+    </form>
+    <form method="POST" action="dashboard.php" >
+        <select name="mois" id="">
+                    <option value="">all date</option>
+              <?php foreach($mois as $moi):?>
+                <option value="<?=$moi['number']?>"><?=$moi['name_months']?></option>
+                <?php endforeach;?>
+        </select>
+        <button type="submit">feltrer</button>
+    </form>
 </div>
     <table>
         <tr>
@@ -74,7 +121,6 @@ $depense=$pdo->query("SELECT SUM(amount) FROM transactions WHERE users_id=$user_
                     <form action="supprimer.php" method="POST" onsubmit="return confirm('are you sure')">
                         <input name="id" type="hidden"  value="<?=$transaction['id']?>">
                        <input type="submit" value="supprimer"> 
-
                     </form>
                 </td>
             </tr>
